@@ -9,13 +9,9 @@ settings:
     Debug:
       CODE_SIGNING_ALLOWED: "NO"
       CODE_SIGNING_REQUIRED: "NO"
-      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-      ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     Release:
       CODE_SIGNING_ALLOWED: "NO"
       CODE_SIGNING_REQUIRED: "NO"
-      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-      ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
 targets:
   BarometerBridge:
@@ -26,9 +22,18 @@ targets:
       - ViewController.swift
     resources:
       - Assets.xcassets
+    settings:
+      configs:
+        Debug:
+          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+          ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        Release:
+          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+          ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
       path: Info.plist
       properties:
         NSMotionUsageDescription: "读取气压计，用于显示当前气压与海拔"
         UILaunchScreen: {}
         CFBundleDisplayName: "气压海拔"
+        CFBundleIconName: AppIcon
