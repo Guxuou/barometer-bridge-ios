@@ -27,5 +27,3 @@ Xcode 里配 Team 签名 → 数据线连真机 → `⌘R`。
 ## 单位
 
 `CMAltitudeData.pressure` 为 kPa，H5 显示 hPa（×10）。`relativeAltitude` 为相对起采高度，`absoluteAltitude` 需 iPhone 12+。
-
-> 推送链路验证标记 2026-12-07
