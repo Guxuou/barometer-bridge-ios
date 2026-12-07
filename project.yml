@@ -3,16 +3,15 @@ options:
   bundleIdPrefix: com.guxuou
   deploymentTarget:
     iOS: "16.0"
-  generateEmptyDirectories: true
 
 settings:
   configs:
     Debug:
-      CODE_SIGNING_ALLOWED: NO
-      CODE_SIGNING_REQUIRED: NO
+      CODE_SIGNING_ALLOWED: "NO"
+      CODE_SIGNING_REQUIRED: "NO"
     Release:
-      CODE_SIGNING_ALLOWED: NO
-      CODE_SIGNING_REQUIRED: NO
+      CODE_SIGNING_ALLOWED: "NO"
+      CODE_SIGNING_REQUIRED: "NO"
 
 targets:
   BarometerBridge:
@@ -24,9 +23,8 @@ targets:
     resources:
       - index.html
     info:
+      path: Info.plist
       properties:
         NSMotionUsageDescription: "读取气压计，用于显示当前气压与海拔"
         UILaunchScreen: {}
         CFBundleDisplayName: "气压海拔"
-        UIRequiredDeviceCapabilities:
-          - arm64
