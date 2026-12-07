@@ -10,10 +10,8 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
 
-        // 1) JS -> Native：注册 bridge 名称
         let contentController = WKUserContentController()
         contentController.add(self, name: "nativeBridge")
-
         let config = WKWebViewConfiguration()
         config.userContentController = contentController
 
@@ -21,13 +19,8 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(webView)
 
-        // 2) 加载随 App 打包的 H5 页面
-        if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
-            webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-        } else {
-            webView.loadHTMLString("<h3 style='font-family:sans-serif'>index.html 未加入 Bundle</h3>",
-                                   baseURL: nil)
-        }
+        // H5 界面直接内嵌在代码里，不依赖 Bundle 资源
+        webView.loadHTMLString(Self.pageHTML, baseURL: nil)
     }
 
     deinit {
@@ -51,21 +44,19 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         let absOK = CMAltimeter.isAbsoluteAltitudeAvailable()
         emit(["type": "status", "relative": relOK, "absolute": absOK])
 
-        // 气压 + 相对高度
         if relOK {
             altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, error in
                 guard let d = data, error == nil else { return }
                 self?.emit([
                     "type": "relative",
-                    "pressureKPa": d.pressure.doubleValue,          // kPa
-                    "pressureHPa": d.pressure.doubleValue * 10,     // hPa（≈1013）
+                    "pressureKPa": d.pressure.doubleValue,
+                    "pressureHPa": d.pressure.doubleValue * 10,
                     "relativeAltitude": d.relativeAltitude,
                     "timestamp": d.timestamp
                 ])
             }
         }
 
-        // 绝对海拔（iPhone 12+）
         if absOK {
             altimeter.startAbsoluteAltitudeUpdates(to: .main) { [weak self] data, error in
                 guard let d = data, error == nil else { return }
@@ -91,4 +82,57 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         webView.evaluateJavaScript("window.__onSensor && window.__onSensor(\(json))",
                                    completionHandler: nil)
     }
+
+    // MARK: - 内嵌 H5
+    private static let pageHTML = """
+    <!doctype html>
+    <html lang="zh-CN">
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>气压 / 海拔</title>
+    <style>
+      body { font-family: -apple-system, sans-serif; margin: 20px; background: #f5f5f7; color: #1c1c1e; }
+      h3 { margin: 0 0 14px; }
+      .row { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+      .k { color: #6e6e73; font-size: 13px; }
+      .v { font-size: 24px; font-weight: 600; margin-top: 2px; }
+      button { border: 0; border-radius: 8px; padding: 12px 20px; font-size: 16px;
+               background: #007aff; color: #fff; margin: 6px 6px 6px 0; }
+      button.gray { background: #8e8e93; }
+      #status { font-size: 13px; color: #6e6e73; margin-top: 12px; }
+    </style>
+    </head>
+    <body>
+    <h3>气压 / 海拔（原生传感器）</h3>
+    <div class="row"><div class="k">气压</div><div class="v"><span id="p">--</span> hPa</div></div>
+    <div class="row"><div class="k">相对高度（相对开始采样时）</div><div class="v"><span id="r">--</span> m</div></div>
+    <div class="row"><div class="k">绝对海拔</div><div class="v"><span id="a">--</span> m</div></div>
+    <button onclick="call('start')">开始</button>
+    <button class="gray" onclick="call('stop')">停止</button>
+    <div id="status">点击「开始」后授权运动与方向访问</div>
+
+    <script>
+    function call(cmd) {
+      var h = window.webkit && window.webkit.messageHandlers.nativeBridge;
+      if (!h) { document.getElementById('status').textContent = '桥接不可用'; return; }
+      h.postMessage(cmd);
+    }
+    window.__onSensor = function (d) {
+      var set = function (id, v) { document.getElementById(id).textContent = Number(v).toFixed(2); };
+      if (d.type === 'status') {
+        document.getElementById('status').textContent =
+          '气压/相对高度：' + (d.relative ? '可用' : '不可用') +
+          '　绝对海拔：' + (d.absolute ? '可用' : '不可用');
+      } else if (d.type === 'relative') {
+        set('p', d.pressureHPa);
+        set('r', d.relativeAltitude);
+      } else if (d.type === 'absolute') {
+        set('a', d.absoluteAltitude);
+      }
+    };
+    </script>
+    </body>
+    </html>
+    """
 }
