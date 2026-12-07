@@ -19,20 +19,21 @@ targets:
     platform: iOS
     sources:
       - BarometerBridgeApp.swift
-      - ViewController.swift
+      - ContentView.swift
+      - SensorStore.swift
+      - LocationProvider.swift
+      - PressureChartView.swift
       - Assets.xcassets
     settings:
-      configs:
-        Debug:
-          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-          ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        Release:
-          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-          ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      base:
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
       path: Info.plist
       properties:
         NSMotionUsageDescription: "读取气压计，用于显示当前气压与海拔"
+        NSLocationWhenInUseUsageDescription: "用于显示当前位置的经纬度与 GPS 海拔"
         UILaunchScreen: {}
         CFBundleDisplayName: "气压海拔"
         CFBundleIconName: AppIcon

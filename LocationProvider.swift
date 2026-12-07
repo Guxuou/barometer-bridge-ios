@@ -1,0 +1,76 @@
+import Foundation
+import CoreLocation
+import Combine
+
+/// GPS 数据源：经纬度、GPS 海拔、精度、速度。授权成功后自动连续定位。
+final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDelegate {
+    @Published private(set) var latitude: Double?
+    @Published private(set) var longitude: Double?
+    @Published private(set) var gpsAltitude: Double?
+    @Published private(set) var verticalAccuracy: Double?
+    @Published private(set) var horizontalAccuracy: Double?
+    @Published private(set) var speed: Double?
+    @Published private(set) var lastUpdate: Date?
+    @Published private(set) var authStatus: CLAuthorizationStatus = .notDetermined
+
+    private let manager = CLLocationManager()
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = kCLDistanceFilterNone
+        authStatus = manager.authorizationStatus
+    }
+
+    var authText: String {
+        switch authStatus {
+        case .notDetermined: return "等待授权"
+        case .restricted: return "定位受限"
+        case .denied: return "定位被拒绝，请到设置中开启"
+        case .authorizedWhenInUse: return "使用期间定位"
+        case .authorizedAlways: return "始终允许定位"
+        @unknown default: return "未知状态"
+        }
+    }
+
+    func start() {
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.startUpdatingLocation()
+        default:
+            break
+        }
+    }
+
+    func stop() {
+        manager.stopUpdatingLocation()
+    }
+
+    // MARK: - CLLocationManagerDelegate
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        authStatus = manager.authorizationStatus
+        if manager.authorizationStatus == .authorizedWhenInUse ||
+            manager.authorizationStatus == .authorizedAlways {
+            manager.startUpdatingLocation()
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last else { return }
+        latitude = loc.coordinate.latitude
+        longitude = loc.coordinate.longitude
+        gpsAltitude = loc.altitude
+        verticalAccuracy = loc.verticalAccuracy >= 0 ? loc.verticalAccuracy : nil
+        horizontalAccuracy = loc.horizontalAccuracy >= 0 ? loc.horizontalAccuracy : nil
+        speed = loc.speed >= 0 ? loc.speed : nil
+        lastUpdate = loc.timestamp
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        // 瞬时定位失败（如室内）不打断界面展示，保留上一次有效值
+    }
+}
