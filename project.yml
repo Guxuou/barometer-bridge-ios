@@ -20,7 +20,6 @@ targets:
     sources:
       - BarometerBridgeApp.swift
       - ViewController.swift
-    resources:
       - Assets.xcassets
     settings:
       configs:
