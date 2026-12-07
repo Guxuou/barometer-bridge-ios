@@ -195,7 +195,10 @@ struct ContentView: View {
                     .foregroundStyle(.tertiary)
             }
 
+            addressBlock
+
             if let lat = location.latitude, let lon = location.longitude {
+                Divider()
                 gpsRow("纬度", String(format: "%.6f°", lat))
                 gpsRow("经度", String(format: "%.6f°", lon))
                 gpsRow("GPS 海拔", gpsAltitudeText)
@@ -233,6 +236,29 @@ struct ContentView: View {
             Text(value)
                 .font(.footnote)
                 .monospacedDigit()
+        }
+    }
+
+    // MARK: - 地理位置
+
+    @ViewBuilder
+    private var addressBlock: some View {
+        if let place = location.placeName, !place.isEmpty {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(place)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let detail = location.placeDetail, !detail.isEmpty, detail != place {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } else if location.latitude != nil {
+            Text(location.geocodeState.text)
+                .font(.caption)
+                .foregroundStyle(.tertiary)
         }
     }
 
