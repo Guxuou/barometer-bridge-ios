@@ -57,10 +57,10 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
                 guard let d = data, error == nil else { return }
                 self?.emit([
                     "type": "relative",
-                    "pressureKPa": d.pressure.doubleValue,          // kPa
-                    "pressureHPa": d.pressure.doubleValue * 10,     // hPa（≈1013）
-                    "relativeAltitude": d.relativeAltitude.doubleValue,
-                    "timestamp": d.timestamp.timeIntervalSince1970
+                    "pressureKPa": d.pressure,          // kPa
+                    "pressureHPa": d.pressure * 10,     // hPa（≈1013）
+                    "relativeAltitude": d.relativeAltitude,
+                    "timestamp": d.timestamp
                 ])
             }
         }
@@ -71,9 +71,9 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
                 guard let d = data, error == nil else { return }
                 self?.emit([
                     "type": "absolute",
-                    "absoluteAltitude": d.altitude.doubleValue,
-                    "accuracy": d.accuracy.doubleValue,
-                    "timestamp": d.timestamp.timeIntervalSince1970
+                    "absoluteAltitude": d.altitude,
+                    "accuracy": d.accuracy,
+                    "timestamp": d.timestamp
                 ])
             }
         }
